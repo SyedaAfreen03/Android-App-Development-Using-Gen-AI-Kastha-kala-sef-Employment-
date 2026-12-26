@@ -1,21 +1,49 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Kashta-Kala – Digital Furniture Catalog & Quotation App
 
-# Run and deploy your AI Studio app
+**Kashta-Kala** is an Android application built for local carpenters and furniture makers. It helps artisans showcase modern furniture designs digitally, calculate wood and material requirements, generate accurate client quotations, and maintain a completed work portfolio.
 
-This contains everything you need to run your app locally.
+## Problem Statement
+Local carpenters and small furniture workshops often rely on outdated paper catalogs and rough manual calculations. This leads to pricing confusion, material wastage, and misunderstandings about final furniture finishes. Kashta-Kala solves this by providing an offline-first digital catalog, estimator, and instant quotation tool.
 
-View your app in AI Studio: https://ai.studio/apps/e58939f3-f4a6-4032-b08b-7f4f61b97fe8
+## Key Features
+* **Digital Design Catalog:** Browse categorized furniture blueprints (Sofas, Beds, Cabinets, Dining Tables) with filtering and favorite bookmarks.
+* **Wood & Material Estimator:** Calculate required timber in Square Feet (Area) or Cubic Feet (Volume) using preset wood rates (Teak, Sal, Plywood, etc.) or custom rates.
+* **Client Quote Generator:** Automatically compute material, labor, hardware, and polish costs with discount options.
+* **Offline Quote History (Room Database):** Save, view, copy, and manage past client quotations locally without needing constant internet access.
+* **Handcraft Portfolio:** Showcase completed carpentry projects with dimensions, wood details, and customer feedback.
+* **Multi-Language Support:** Switch between English and regional languages for easier workshop use.
 
-## Run Locally
+## New Feature Added (Task 5 Enhancement)
+* **Surface Finish Cost Selector & One-Tap Customer Quote Sharing:**
+  * Added interactive **Surface Finish Selection** chips in the Client Quote Generator (`Raw / Unfinished`, `Natural Varnish (+5%)`, `Glossy Laminate (+10%)`, and `Matte PU Polish (+15%)`) powered by `WoodPricingHelper.kt`.
+  * Selecting a surface finish automatically calculates the extra polish cost and updates the **Final Estimate Total** in real time.
+  * Upgraded the **Share Quote** button using Android's `Intent.ACTION_SEND` so carpenters can send the complete itemized quotation directly to customers via WhatsApp, SMS, or Email.
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+## Technologies Used
+* **Platform:** Android Studio
+* **Language:** Kotlin
+* **UI Framework:** Jetpack Compose & Material Design 3
+* **Local Database:** Room Database
+* **Architecture:** MVVM (`ui/`, `data/`, `util/`)
 
+## Project Structure
+```text
+app/src/main/java/com/example/
+├── data/                 # Room Database, Entities, Catalog & Wood Presets
+├── ui/
+│   ├── theme/            # Material 3 Colors & Typography
+│   ├── FurnitureDrawing.kt
+│   ├── KashtaKalaViewModel.kt
+│   └── MainAppUI.kt      # Catalog, Estimator, Quote Maker & Portfolio UI
+├── util/
+│   └── WoodPricingHelper.kt  # Surface finish cost multiplier logic
+└── MainActivity.kt
+```
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
+## How to Run
+1. Clone this repository:
+   ```bash
+   git clone https://github.com<your-kashtakala-repo-name>.git
+   ```
+2. Open the project in **Android Studio**.
+3. Let Gradle sync all dependencies, then click **Run ('app')** on an Android emulator or physical device (Android 8.0+).
