@@ -702,15 +702,10 @@ fun DetailDialog(
                     // Wood Preset Selector for Cart Item
                     Text(text = viewModel.t("wood_type") + ":", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                     var showWoodDropdown by remember { mutableStateOf(false) }
-                    val finishOptions = listOf("Raw / Unfinished", "Natural Varnish (+5%)", "Glossy Laminate (+10%)", "Matte PU Polish (+15%)")
-                    var selectedFinish by remember { mutableStateOf(finishOptions[0]) }
-                    val finishKey = selectedFinish.substringBefore(" (")
-                    val adjustedMaterialCost = WoodPricingHelper.calculateAdjustedMaterialCost(viewModel.finalQuoteMaterialCost, finishKey)
-                    val finishExtraCost = adjustedMaterialCost - viewModel.finalQuoteMaterialCost
-                    val adjustedGrandTotal = viewModel.finalQuoteTotal + finishExtraCost
                     
-                    Box(modifier = Modifier.fillMaxWidth()) {
-                        OutlinedButton(
+                
+                      Box(modifier = Modifier.fillMaxWidth()) {
+                          OutlinedButton(
                             onClick = { showWoodDropdown = true },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(8.dp)
@@ -1151,6 +1146,13 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
     val context = LocalContext.current
     val quotesList by viewModel.allQuotes.collectAsStateWithLifecycle()
     var showHistoryDialog by remember { mutableStateOf(false) }
+                        val finishOptions = listOf("Raw / Unfinished", "Natural Varnish (+5%)", "Glossy Laminate (+10%)", "Matte PU Polish (+15%)")
+                        var selectedFinish by remember { mutableStateOf(finishOptions[0]) }
+                        val finishKey = selectedFinish.substringBefore(" (")
+                        val adjustedMaterialCost = WoodPricingHelper.calculateAdjustedMaterialCost(viewModel.finalQuoteMaterialCost, finishKey)
+                        val finishExtraCost = adjustedMaterialCost - viewModel.finalQuoteMaterialCost
+                        val adjustedGrandTotal = viewModel.finalQuoteTotal + finishExtraCost
+    
 
     Column(
         modifier = Modifier
@@ -1410,7 +1412,7 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("Save Quote", fontWeight = FontWeight.Bold)
             }
-        }  
+        
 
             // UPDATED BUTTON: Opens Android Share Menu (WhatsApp / SMS / Email)
             Button(
