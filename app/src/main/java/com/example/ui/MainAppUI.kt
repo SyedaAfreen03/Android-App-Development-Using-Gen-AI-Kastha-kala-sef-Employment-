@@ -1297,6 +1297,17 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
         )
 
         Spacer(modifier = Modifier.height(20.dp))
+        Text("3. Surface Finish Selection (New Feature)", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(finishOptions) { finish ->
+                FilterChip(
+                    selected = (selectedFinish == finish),
+                    onClick = { selectedFinish = finish },
+                    label = { Text(finish, fontSize = 11.sp) }
+                )
+            }
+        }
+        
 
         // FINAL QUOTE TOTAL BILL DISPLAY
         Card(
@@ -1329,6 +1340,7 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                 
                 // Item details
                 InvoiceLineItem("Timber Material Cost (${viewModel.selectedWoodType.name.substringBefore(" ")})", viewModel.finalQuoteMaterialCost, lineItemColors)
+                InvoiceLineItem("Surface Finish ($finishKey)", finishExtraCost, lineItemColors) // NEW LINE: Shows extra finish cost
                 InvoiceLineItem("Premium Handcraft Labor", viewModel.finalQuoteLaborCost, lineItemColors)
                 InvoiceLineItem("Hardware Accessories", viewModel.finalQuoteHardwareCost, lineItemColors)
                 InvoiceLineItem("Polishing & Wax Coat", viewModel.finalQuotePolishCost, lineItemColors)
@@ -1352,8 +1364,9 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontSize = 14.sp
                     )
+                    // UPDATED: Now displays adjustedGrandTotal instead of viewModel.finalQuoteTotal
                     Text(
-                        text = String.format(Locale.US, "$%.2f", viewModel.finalQuoteTotal),
+                        text = String.format(Locale.US, "$%.2f", adjustedGrandTotal),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onPrimary,
@@ -1370,7 +1383,7 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Save Quote Persistent
+            // Save Quote Persistent (Unchanged)
             Button(
                 onClick = {
                     viewModel.saveCurrentQuote {
@@ -1389,18 +1402,19 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                 Text("Save Quote", fontWeight = FontWeight.Bold)
             }
 
-            // Share / Copy Receipt
+            // UPDATED BUTTON: Opens Android Share Menu (WhatsApp / SMS / Email)
             Button(
                 onClick = {
-                    val clipboardLabel = "receipt_data"
-                    val receiptMsg = formatReceiptString(viewModel)
-                    
-                    // Copy to clipboard
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    val clip = android.content.ClipData.newPlainText(clipboardLabel, receiptMsg)
-                    clipboard.setPrimaryClip(clip)
+                    val receiptMsg = formatReceiptString(viewModel) +
+                        "\nSurface Finish: $selectedFinish (+$${String.format(Locale.US, "%.2f", finishExtraCost)})" +
+                        "\nADJUSTED TOTAL WITH FINISH: $${String.format(Locale.US, "%.2f", adjustedGrandTotal)}"
 
-                    Toast.makeText(context, "Receipt copied! Paste it in SMS or WhatsApp.", Toast.LENGTH_LONG).show()
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Kashta-Kala Quotation - ${viewModel.quoteFurnitureType}")
+                        putExtra(Intent.EXTRA_TEXT, receiptMsg)
+                    }
+                    context.startActivity(Intent.createChooser(sendIntent, "Share Quotation with Customer"))
                 },
                 modifier = Modifier
                     .weight(1f)
@@ -1410,11 +1424,10 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
             ) {
                 Icon(Icons.Default.Share, contentDescription = "Share")
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Copy & Share", fontWeight = FontWeight.Bold)
+                Text("Share Quote", fontWeight = FontWeight.Bold)
             }
         }
-        Spacer(modifier = Modifier.height(40.dp))
-    }
+        
 
     // Historical quotes Dialog
     if (showHistoryDialog) {
