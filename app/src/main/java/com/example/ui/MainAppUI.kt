@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.*
+import android.content.Intent
+import com.example.util.WoodPricingHelper
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -700,6 +702,13 @@ fun DetailDialog(
                     // Wood Preset Selector for Cart Item
                     Text(text = viewModel.t("wood_type") + ":", fontSize = 12.sp, color = MaterialTheme.colorScheme.outline)
                     var showWoodDropdown by remember { mutableStateOf(false) }
+                    val finishOptions = listOf("Raw / Unfinished", "Natural Varnish (+5%)", "Glossy Laminate (+10%)", "Matte PU Polish (+15%)")
+                    var selectedFinish by remember { mutableStateOf(finishOptions[0]) }
+                    val finishKey = selectedFinish.substringBefore(" (")
+                    val adjustedMaterialCost = WoodPricingHelper.calculateAdjustedMaterialCost(viewModel.finalQuoteMaterialCost, finishKey)
+                    val finishExtraCost = adjustedMaterialCost - viewModel.finalQuoteMaterialCost
+                    val adjustedGrandTotal = viewModel.finalQuoteTotal + finishExtraCost
+                    
                     Box(modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(
                             onClick = { showWoodDropdown = true },
@@ -1401,6 +1410,7 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                 Spacer(modifier = Modifier.width(6.dp))
                 Text("Save Quote", fontWeight = FontWeight.Bold)
             }
+        }  
 
             // UPDATED BUTTON: Opens Android Share Menu (WhatsApp / SMS / Email)
             Button(
@@ -1427,7 +1437,8 @@ fun QuoteScreen(viewModel: KashtaKalaViewModel) {
                 Text("Share Quote", fontWeight = FontWeight.Bold)
             }
         }
-        
+        Spacer(modifier = Modifier.height(40.dp))
+}
 
     // Historical quotes Dialog
     if (showHistoryDialog) {
